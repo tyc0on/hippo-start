@@ -1,0 +1,12 @@
+{
+  "name": "tyc0on/hippo-start",
+  "description": "Minimal test harness for Hippocampus + DigitalOcean Spaces",
+  "require": {
+    "aws/aws-sdk-php": "^3.322"
+  },
+  "autoload": {
+    "psr-4": {
+      "HippoStart\\": "src/"
+    }
+  }
+}
