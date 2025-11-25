@@ -4,31 +4,41 @@ declare(strict_types=1);
 
 require __DIR__ . '/hippo.php';
 
-$examples = [
-    [
-        'id'          => 'welcome_prompt',
-        'title'       => 'Welcome Prompt',
-        'prompt'      => 'You are a helpful assistant that specialises in prompt engineering. Help the user refine their prompts.',
-        'description' => 'Generic meta-prompt for helping users improve their prompts.',
-        'tags'        => ['meta', 'helper'],
-    ],
-    [
-        'id'          => 'code_review',
-        'title'       => 'Code Review Prompt',
-        'prompt'      => 'You are a senior engineer. Review the following code for correctness, security, and maintainability.',
-        'description' => 'Used for code review scenarios.',
-        'tags'        => ['code', 'review'],
-    ],
-    [
-        'id'          => 'marketing_copy',
-        'title'       => 'Marketing Copy Prompt',
-        'prompt'      => 'You are a copywriter. Write clear, punchy marketing copy in a friendly but professional tone.',
-        'description' => 'Seed example for marketing content.',
-        'tags'        => ['marketing', 'copy'],
-    ],
+$examples = [];
+$tags = ['code', 'writing', 'marketing', 'social-media', 'seo', 'technical', 'creative', 'business', 'email'];
+
+for ($i = 1; $i <= 50; $i++) {
+    $selected_tags = array_rand(array_flip($tags), rand(1, 3));
+    if (is_string($selected_tags)) {
+        $selected_tags = [$selected_tags];
+    }
+    $examples[] = [
+        'id'          => 'example_' . $i,
+        'title'       => 'Example Title ' . $i,
+        'prompt'      => 'This is the prompt for example ' . $i . '. It is designed to be a test case.',
+        'description' => 'A descriptive text for example ' . $i . '. This will help in searching.',
+        'tags'        => $selected_tags,
+    ];
+}
+
+// Add some more specific examples
+$examples[] = [
+    'id'          => 'social_media_post',
+    'title'       => 'Social Media Post',
+    'prompt'      => 'Write a captivating social media post about our new product launch.',
+    'description' => 'An example prompt for generating social media content.',
+    'tags'        => ['social-media', 'marketing'],
+];
+$examples[] = [
+    'id'          => 'blog_post_idea',
+    'title'       => 'Blog Post Idea',
+    'prompt'      => 'Generate 5 blog post ideas for a tech startup.',
+    'description' => 'A prompt to brainstorm blog post ideas.',
+    'tags'        => ['writing', 'seo'],
 ];
 
 $loaded = 0;
+$cached = 0;
 $error  = null;
 
 try {
@@ -36,6 +46,17 @@ try {
         hippo_store_example($ex);
         $loaded++;
     }
+
+    $all_examples = hippo_list_examples();
+    $cache_file = __DIR__ . '/examples.json';
+    $json_data = json_encode($all_examples, JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES);
+
+    if ($json_data === false) {
+        throw new RuntimeException('Failed to JSON-encode examples.');
+    }
+
+    file_put_contents($cache_file, $json_data);
+    $cached = count($all_examples);
 } catch (Throwable $e) {
     $error = $e->getMessage();
 }
@@ -63,6 +84,7 @@ try {
         bucket <code><?= htmlspecialchars(getenv('SPACES_BUCKET') ?: '', ENT_QUOTES, 'UTF-8') ?></code>
         under prefix <code><?= htmlspecialchars(hippo_prefix() . 'examples/', ENT_QUOTES, 'UTF-8') ?></code>.
     </p>
+    <p class="ok"><strong>Cached <?= (int)$cached ?> example(s)</strong> to <code>examples.json</code>.</p>
 <?php endif; ?>
 
 <p><a href="/">Go to index.php</a></p>
